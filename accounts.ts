@@ -23,6 +23,7 @@ import { scrypt as scryptCb, randomBytes, timingSafeEqual, createHash } from "no
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fromThisSite, jsonResponse } from "./util.ts";
 
 export const COOKIE = "smt_session";
 const DAY = 86_400_000;
@@ -133,9 +134,10 @@ function openStore(file: string) {
 }
 
 // ───────────────────────────── HTTP helpers ─────────────────────────────
-function send(res: ServerResponse, code: number, data: unknown, headers: Record<string, string | string[]> = {}) {
-  res.writeHead(code, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers });
-  res.end(JSON.stringify(data));
+/** util.ts jsonResponse, plus a Set-Cookie header when the answer signs someone in or out. */
+function send(res: ServerResponse, code: number, data: unknown, headers: Record<string, string> = {}) {
+  for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+  jsonResponse(res, code, data);
 }
 class HttpError extends Error {
   status: number;
@@ -166,9 +168,6 @@ export function parseCookies(header: string | undefined): Record<string, string>
   return out;
 }
 const sha256 = (s: string) => createHash("sha256").update(s).digest("base64url");
-/** Same rule as util.ts fromThisSite: a JSON body, and no Origin of another site (blocks cross-site form posts). */
-const fromThisSite = (req: IncomingMessage): boolean =>
-  String(req.headers["content-type"] || "").includes("application/json") && (!req.headers.origin || req.headers.origin.replace(/^https?:\/\//, "") === req.headers.host);
 
 // Paths that stay open with AUTH_REQUIRED=1: the sign-in pages, their API, and Next.js's own files.
 const OPEN_PAGES = new Set(["/login", "/signup", "/favicon.ico", "/robots.txt"]);

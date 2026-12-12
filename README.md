@@ -1002,6 +1002,19 @@ Every other threshold is listed at the top of `early2x.ts`.
 | `ROTATION_NARRATIVES` | all | For example `AI,Meme` to rank only these |
 </details>
 
+<details>
+<summary><b>Sign-in and user accounts</b></summary>
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `AUTH_REQUIRED` | off | `1` = every page and `/api` route needs a signed-in user (see [6.17](#617-sign-in-and-user-accounts)) |
+| `SIGNUP` | on | `0` = no new accounts (the very first account can always be made) |
+| `ACCOUNTS_DB` | `accounts.db` | Where accounts are kept (SQLite file) |
+| `SESSION_DAYS` | `30` | How long a sign-in lasts |
+| `COOKIE_SECURE` | off | `1` = always give the sign-in cookie the Secure flag (it gets it by itself on https) |
+| `TRUST_PROXY` | off | `1` behind nginx / Caddy: read the visitor's address and https from `X-Forwarded-*` headers |
+</details>
+
 ---
 
 ## 10. Troubleshooting
@@ -1117,7 +1130,7 @@ If git says *"Your local changes to the following files would be overwritten"*:
 npm test
 ```
 
-They cover the signal rules, outcome tracking, AI safety rules, the AI committee (with a fake Gemini: who is asked and in what order, what each member sees, thinking settings per model, the debate, the Final Boss overturning either way and the code turning an unsafe YES into WATCH, news hard stops, unverified news, the fast NO, the boss's confidence cap and audit list, the 1% liquidity test, resistance from swing highs and EMAs), the AI track record (following answers with their plans, the scorecard, WAIT triggers, the daily limit), the big-move tier, the Pump watch (the rule, its exit, market mood, and the daily list end to end with a fake Binance), the Scalp section (the flush bounce, its exit, and the live scan end to end with a fake Binance futures API), the Scalp paper bot (position size, margin cap, opening and closing trades after fees), the Spot plan (the trend rule, the simulation, the daily plan with its switch messages, and the all-coins check), the News tab (the sources, merging one story from several sites, the labels and the mood), Early 2x scoring and tracking, BTC rotation, Binance Alpha, perps, the alternative exit rules and the trade journal.
+They cover the signal rules, outcome tracking, AI safety rules, the AI committee (with a fake Gemini: who is asked and in what order, what each member sees, thinking settings per model, the debate, the Final Boss overturning either way and the code turning an unsafe YES into WATCH, news hard stops, unverified news, the fast NO, the boss's confidence cap and audit list, the 1% liquidity test, resistance from swing highs and EMAs), the AI track record (following answers with their plans, the scorecard, WAIT triggers, the daily limit), the big-move tier, the Pump watch (the rule, its exit, market mood, and the daily list end to end with a fake Binance), the Scalp section (the flush bounce, its exit, and the live scan end to end with a fake Binance futures API), the Scalp paper bot (position size, margin cap, opening and closing trades after fees), the Spot plan (the trend rule, the simulation, the daily plan with its switch messages, and the all-coins check), the News tab (the sources, merging one story from several sites, the labels and the mood), Early 2x scoring and tracking, BTC rotation, Binance Alpha, perps, the alternative exit rules, the trade journal, and sign-in and accounts (passwords, sessions, settings, the sign-in limits and the `AUTH_REQUIRED` gate, on a local test server).
 
 **Next.js + TypeScript (Nov 2026).** Every page is React + TypeScript, served by Next.js (App Router):
 
@@ -1160,11 +1173,12 @@ Next.js needs a server that runs all the time (the scanners never stop), so it c
 | `pump.ts` | Pump watch: the daily rule, its exit and market mood (shared with `pump-backtest.ts`), and the live daily list |
 | `ai-trade.ts`, `ai-committee.ts`, `ai-tracker.ts`, `agent.ts` | AI desk (data, the committee's prompts, code checks, track record, WAIT triggers, daily limit) and the AI market brief (Gemini) |
 | `telegram.ts` | Telegram delivery queue (retries, switches, daily check-in) and diagnostics |
+| `accounts.ts` | Sign-in and user accounts: sign-up, sign-in, sessions, settings, password change, the `AUTH_REQUIRED` gate (see [6.17](#617-sign-in-and-user-accounts)); pages in `src/app/login`, `signup`, `account` |
 | `util.ts` | Small helpers the engine shares (settings from .env, rounding, safe file writes, parallel jobs, JSON answers, the same-site check) |
 | `*-backtest.ts` | Replay tests (see [Backtests](#8-backtests-and-replays)) |
 | `data/` | Wallet labels and your token unlock / catalyst list |
 
-Files the app writes while running (`*_state.json`, `*_cache/`, `*_report.json`, `rotation_record.json`, `journal.json`, `whales_names.json`, `perps_state.json`, `scalp_state.json`, `spot_state.json`, `pump_state.json`, `whalesig_state.json`, `ai_calls.json`, and Next.js's `.next/`) are kept out of git.
+Files the app writes while running (`*_state.json`, `*_cache/`, `*_report.json`, `rotation_record.json`, `journal.json`, `whales_names.json`, `accounts.db` (user accounts: back it up), `perps_state.json`, `scalp_state.json`, `spot_state.json`, `pump_state.json`, `whalesig_state.json`, `ai_calls.json`, and Next.js's `.next/`) are kept out of git.
 
 ---
 

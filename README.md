@@ -28,6 +28,7 @@ A free, self-hosted crypto research dashboard for Binance. It watches the whole 
    - [On-chain: crowd vs smart money (Whales tab)](#614-on-chain-crowd-vs-smart-money-whales-tab)
    - [Whale signals: TAKE / LEAVE from whale wallets](#615-whale-signals-take--leave-from-whale-wallets)
    - [Liquidity: order-book heatmap and 5-exchange screener](#616-liquidity-order-book-heatmap-and-5-exchange-screener)
+   - [Sign-in and user accounts](#617-sign-in-and-user-accounts)
 7. [What the tests say](#7-what-the-tests-say)
 8. [Backtests and replays](#8-backtests-and-replays)
 9. [All settings](#9-all-settings)
@@ -81,7 +82,7 @@ Check it in a terminal (Command Prompt / PowerShell on Windows, Terminal on Mac)
 node -v
 ```
 
-You should see `v22.6` or higher: the whole app is TypeScript, and Node runs it directly.
+You should see `v22.13` or higher: the whole app is TypeScript, and Node runs it directly.
 
 ### Step 2: Download the project
 
@@ -697,6 +698,26 @@ Settings: `WHALESIG` (`0` = off), `WHALESIG_TELEGRAM`, `WHALESIG_WALLETS` (200),
 - **What it is not:** orders can be pulled at any moment, so a "wall" is not a promise, and large players place fake walls on purpose. The hotness score ranks what is happening now. It was **not backtested** and does not predict a move. Use it to see where liquidity is, next to the tested signals in the other tabs.
 
 Settings: `LIQUIDITY` (`0` = off), `LIQ_SYMBOL` (the heatmap's first pair, `BTCUSDT`), `LIQ_REFRESH_MS` (15000).
+
+### 6.17 Sign-in and user accounts
+
+Pages: **/signup**, **/login** and **/account** (name, time zone, start page, password, delete account). The account
+button sits at the right of the top bar.
+
+- **Off by default.** On your own PC nothing changes: every page and API works without signing in. Set
+  `AUTH_REQUIRED=1` in `.env` before you put the app on a server that other people can reach. Then every page sends
+  visitors to /login and every `/api` route answers 401 until they sign in.
+- **The first account is the admin.** Make yours first, then set `SIGNUP=0` if nobody else should make an account yet.
+- **How it works:** email and password, nothing else to sign up for. Passwords are hashed with scrypt; a sign-in gives
+  an HttpOnly, SameSite=Lax session cookie for `SESSION_DAYS` (30). Accounts live in `accounts.db` (SQLite, built into
+  Node 22.13+), which is not committed to git: back it up with your other state files. Changing the password signs out
+  every other device. Eight wrong passwords for one email (or 30 from one address) pause sign-in for 15 minutes.
+- **On a server with https** (nginx or Caddy in front): set `TRUST_PROXY=1` so the cookie gets the Secure flag and the
+  limits see the visitor's real address. Without a proxy, `COOKIE_SECURE=1` forces the Secure flag.
+- **Not yet:** a "forgot password" email (needs an email service), signing in with Google, and per-user data. The
+  scanners, alerts and Telegram are still shared by everyone on the server.
+
+Settings: `AUTH_REQUIRED`, `SIGNUP`, `ACCOUNTS_DB`, `SESSION_DAYS`, `COOKIE_SECURE`, `TRUST_PROXY`.
 
 ---
 

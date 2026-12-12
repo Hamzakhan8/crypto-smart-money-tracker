@@ -62,3 +62,7 @@ next-env.d.ts
 liquidity_state.json
 # graphify knowledge graph (rebuilt by the git hooks; see README)
 graphify-out/
+# User accounts (accounts.ts): the SQLite database and its write-ahead log
+accounts.db
+accounts.db-wal
+accounts.db-shm

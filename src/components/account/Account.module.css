@@ -1,0 +1,19 @@
+/* Sign-in, sign-up and account pages: one narrow card on the dashboard's dark background (globals.css). */
+.wrap{max-width:440px;margin:56px auto;padding:0 18px}
+.wide{max-width:620px}
+.card{background:linear-gradient(145deg,rgba(20,30,43,.96),rgba(15,23,33,.96));border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.card h1{margin:0 0 6px}
+.card h2{margin:0 0 12px;font-size:16px;letter-spacing:-.02em}
+.lede{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px}
+.form{display:grid;gap:12px}
+.field{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.field input,.field select{width:100%;box-sizing:border-box;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.primary{background:#15263a;border-color:#36d399}
+.danger{color:var(--red);border-color:#6e2c3a}
+.error{background:#2d1720;border:1px solid #6e2c3a;color:#ffabb9;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6}
+.ok{background:#102a25;border:1px solid #236a53;color:var(--green);border-radius:10px;padding:10px 12px;font-size:12px}
+.foot{color:var(--muted);font-size:12px;margin-top:14px}
+.foot a,.lede a{color:var(--blue)}
+.account{white-space:nowrap;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700}
+.account:hover{color:var(--ink);border-color:#58718d}

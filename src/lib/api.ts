@@ -28,6 +28,13 @@ export interface AnalyzeResponse {
 /** GET /api/ai/candidates (only the part the pages use) */
 export interface AiDeskInfo { configured: boolean; models: { analyst: string; reviewer: string } }
 
+/** GET /api/auth/me: the signed-in user (accounts.ts) */
+export interface AccountUser {
+  id: number; email: string; displayName: string; role: "admin" | "user"; createdAt: number;
+  settings: { timezone: string; defaultPage: string };
+}
+export interface MeResponse { user: AccountUser | null; signupOpen: boolean; required: boolean }
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }

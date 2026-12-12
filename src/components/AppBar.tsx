@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AccountButton } from "@/components/account/AccountButton";
 
 // The bar at the top of every page. Pages not moved to React yet are plain links to the classic pages.
 export const APPS: [href: string, label: string][] = [
@@ -17,6 +18,7 @@ export function AppBar({ active, right }: { active: string; right?: ReactNode })
         ))}
       </nav>
       {right}
+      <AccountButton />
     </div></div>
   );
 }

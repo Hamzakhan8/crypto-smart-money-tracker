@@ -3,6 +3,7 @@
 // tab, the popups and the setup detail window. Tabs are picked by the address (#news, #perps…), as on the classic page,
 // so old links and Telegram links keep working. Each tab's code loads only when it is opened.
 import dynamic from "next/dynamic";
+import { AccountButton } from "@/components/account/AccountButton";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { getJson } from "@/lib/api";
 import { price } from "@/lib/format";
@@ -218,6 +219,7 @@ export function ScreenerShell() {
           </span><a href="/ai">AI desk</a></nav>
         <span className="chip"><span className={`dot ${live && !dataError ? "" : "bad"}`} />
           {dataError ? "Server offline" : st === "demo" ? "DEMO DATA" : st === "connected" ? "Scanner connected" : st === "binance_only" ? "Binance-only mode" : st === "warming_up" ? "Warming up…" : st === "error" ? "Scanner error" : "Starting…"}</span>
+        <AccountButton />
       </div></div>
       <main className="wrap" ref={mainRef}>
         <header>

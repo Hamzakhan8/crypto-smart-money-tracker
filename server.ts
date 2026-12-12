@@ -12,6 +12,7 @@ import { sendTelegram as tgQueue, telegramWants, telegramConfigured, telegramSta
 import { createNews } from "./news.ts";
 import { PRESETS, pickProvider, ollamaRunning, createOpenAiClient } from "./ai-provider.ts";
 import { clamp, fromThisSite, jsonResponse, sleep } from "./util.ts";
+import { createAccounts } from "./accounts.ts";
 const env = process.env;
 const HOST = env.HOST || "127.0.0.1";
 const PORT = Number(env.PORT || 3000);
@@ -22,6 +23,8 @@ const MIN_QUOTE_VOLUME = Number(env.MIN_QUOTE_VOLUME || 1_000_000);
 const BN = (env.BINANCE_SPOT_URL || "https://api.binance.com").replace(/\/$/, "");
 const WEB3_API = "https://web3.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/web/signal/smart-money/ai";
 const CHAINS = [{ id: "56", name: "BSC" }, { id: "CT_501", name: "Solana" }];
+// Sign-in and user accounts (accounts.ts). Off unless AUTH_REQUIRED=1: then every page and /api route needs a signed-in user.
+export const accounts = createAccounts();
 
 // Initialize Gemini using environment variable securely. Every request is counted for the AI desk's daily limit.
 // Every Gemini request's outcome, for the status bar: the last success and the last error (a wrong key or model name shows here).
@@ -402,6 +405,8 @@ const notFound: Handler = (req, res) => res.writeHead(404, { "content-type": "te
 export function createHandler({ fallback = notFound }: { fallback?: Handler } = {}) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    if (await accounts.handle(req, res, url)) return; // /api/auth/* and /api/account/*
+    if (accounts.gate(req, res, url)) return;          // AUTH_REQUIRED=1 and not signed in: /login, or 401 for the API
     if (url.pathname === "/api/status") return jsonResponse(res, 200, health.api());
     if (url.pathname === "/api/news") return jsonResponse(res, 200, news ? news.api() : { status: "off", error: "The News tab is off (NEWS=0 in .env)" });
     if (await handleScreenerRequest(req, res, url)) return;
@@ -486,6 +491,7 @@ export function startServices(base = listenOn.base) {
     .then(() => console.log(`AI (${AI_NAME}): key and model ${MODELS.analyst} work`)).catch((e) => console.log(`AI (${AI_NAME}): the test request failed: ${geminiErrorText(e)}`));
   console.log(`Refresh: ${POLL_MS / 1000}s | symbols: ${MAX_SYMBOLS} | demo: ${DEMO}`);
   if (ai) console.log(`AI enabled: ${AI_NAME}.`);
+  console.log(`Accounts: ${accounts.required ? "sign-in required (AUTH_REQUIRED=1)" : "sign-in optional (AUTH_REQUIRED=1 to require it)"} | ${base}/login`);
   poll();
   setInterval(poll, POLL_MS);
 }
